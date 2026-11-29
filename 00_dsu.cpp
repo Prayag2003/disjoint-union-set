@@ -3,25 +3,25 @@ using namespace std;
 
 class DSU
 {
-    vector<int> parents;
+    vector<int> parent;
 
 public:
     DSU(int n)
     {
-        parents.resize(n);
+        parent.resize(n);
         for (int i = 0; i < n; i++)
         {
-            parents[i] = i;
+            parent[i] = i;
         }
     }
 
     int find(int x)
     {
-        if (x == parents[x])
+        if (x == parent[x])
         {
             return x;
         }
-        return find(parents[x]);
+        return find(parent[x]);
     }
 
     void unite(int x, int y)
@@ -31,13 +31,13 @@ public:
 
         if (x_parent != y_parent)
         {
-            parents[y_parent] = x_parent;
+            parent[y_parent] = x_parent;
         }
     }
 
-    void printParents()
+    void printparent()
     {
-        for (int i : parents)
+        for (int i : parent)
         {
             cout << i << " ";
         }
@@ -57,5 +57,5 @@ int main()
 
     dsu.unite(5, 6);
 
-    dsu.printParents();
+    dsu.printparent();
 }
