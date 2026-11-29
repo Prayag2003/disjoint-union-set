@@ -24,20 +24,44 @@ same set. The element whose parent is itself is the representative, or root,
 of that set.
 
 ```mermaid
-flowchart TD
-    0["0 (root)"]
-    1["1"]
-    2["2"]
-    3["3"]
-    4["4"]
+flowchart LR
+    subgraph Before["Before find(4)"]
+        B4["4"] --> B3["3"]
+        B3 --> B2["2"]
+        B2 --> B1["1"]
+        B1 --> B0["0 (root)"]
+    end
 
-    1 --> 0
-    2 --> 1
-    3 --> 2
-    4 --> 3
+    subgraph After["After find(4)"]
+        A4["4"] --> A0["0 (root)"]
+        A3["3"] --> A0
+        A2["2"] --> A0
+        A1["1"] --> A0
+    end
+
+    Before -.-> After
 ```
 
-The structure above represents one set containing `0, 1, 2, 3, 4`.
+The structure represents one set containing `0, 1, 2, 3, 4`. Path
+compression makes later searches faster by shortening the path to the root.
+
+```mermaid
+flowchart TD
+    subgraph Sets["Two sets"]
+        direction LR
+        subgraph S1["Set A"]
+            A1["1"] --> A0["0 (root)"]
+            A2["2"] --> A0
+        end
+        subgraph S2["Set B"]
+            B4["4"] --> B3["3 (root)"]
+            B5["5"] --> B3
+        end
+    end
+
+    M["union(2, 5)"] --> R["One set: root 0"]
+    Sets --> M
+```
 
 ## Core operations
 
@@ -164,6 +188,24 @@ else
 With both optimizations, each operation is effectively
 **O(alpha(n)) amortized**, where `alpha(n)` is the inverse Ackermann function.
 For practical limits, it behaves almost like constant time.
+
+## Time and space complexity
+
+Let `n` be the number of elements and `m` be the number of operations.
+
+| Implementation | Initialization | `find` | `union` / `unite` | `connected` | Space |
+|---|---:|---:|---:|---:|---:|
+| Basic DSU | `O(n)` | `O(n)` worst case | `O(n)` worst case | `O(n)` | `O(n)` |
+| DSU with union by rank | `O(n)` | `O(log n)` worst case | `O(log n)` worst case | `O(log n)` | `O(n)` |
+| Union by rank + path compression | `O(n)` | `O(alpha(n))` amortized | `O(alpha(n))` amortized | `O(alpha(n))` amortized | `O(n)` |
+
+Without path compression, union by rank keeps the tree height at
+`O(log n)`, while path compression reduces the cost of repeated searches.
+Together, an order of `m` operations is processed in
+`O(m * alpha(n))` amortized time.
+
+`alpha(n)` is the inverse Ackermann function. It grows extremely slowly and
+is effectively constant for all realistic input sizes.
 
 ## Rank or size?
 
